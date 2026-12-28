@@ -1,0 +1,26 @@
+name: Build FC firmware
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: mine
+      - uses: actions/checkout@v4
+        with:
+          repository: betaflight/betaflight
+          ref: 2026.12.2
+          path: bf
+      - name: Build
+        working-directory: bf
+        run: |
+          make arm_sdk_install
+          make configs
+          mkdir -p src/config/configs/MYH723
+          cp ../mine/config.h src/config/configs/MYH723/
+          make CONFIG=MYH723
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: bf/obj/*.hex
